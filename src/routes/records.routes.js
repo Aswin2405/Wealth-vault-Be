@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { canWrite, ownerOnly, requireAuth } from '../middleware/auth.js';
+import { canWrite, ownerOnly, requireAuth, requireVault } from '../middleware/auth.js';
 import { objectId, validate } from '../middleware/common.js';
 import { Attachment } from '../models/Attachment.js';
 import { FD, Metal } from '../models/Records.js';
@@ -8,7 +8,7 @@ import { notFound } from '../utils/errors.js';
 import { actor, deleteFamilyData } from '../utils/family.js';
 
 const router = Router();
-router.use(requireAuth);
+router.use(requireAuth, requireVault);
 
 const isoDate = z.string().refine((v) => !Number.isNaN(Date.parse(v)), 'Invalid date');
 const notes = z.string().trim().max(1000).optional();

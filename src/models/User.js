@@ -7,11 +7,19 @@ const userSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true, maxlength: 60 },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 120 },
     passwordHash: { type: String, required: true, select: false },
+    /** The user's own ("home") vault, which they own. Access to other vaults lives in Membership. */
     familyId: { type: mongoose.Schema.Types.ObjectId, ref: 'Family', required: true, index: true },
-    role: { type: String, enum: ROLES, required: true },
+    /** Legacy (before multi-vault): role inside `familyId`. Always 'owner' after migration. */
+    role: { type: String, enum: ROLES, default: 'owner' },
+    /** 2 = memberships migrated (multi-vault). */
+    vaultsVersion: { type: Number, default: 0 },
     /** Bumped on password change / removal from a family to invalidate old tokens. */
     tokenVersion: { type: Number, default: 0 },
     lastSeenAt: { type: Date },
+    /** One active password-reset code (hashed), from email or issued by the vault owner. */
+    resetCodeHash: { type: String, select: false },
+    resetCodeExpires: { type: Date, select: false },
+    resetAttempts: { type: Number, default: 0, select: false },
   },
   { timestamps: true },
 );
@@ -24,6 +32,10 @@ userSchema.set('toJSON', {
     delete ret._id;
     delete ret.passwordHash;
     delete ret.tokenVersion;
+    delete ret.vaultsVersion;
+    delete ret.resetCodeHash;
+    delete ret.resetCodeExpires;
+    delete ret.resetAttempts;
     return ret;
   },
 });

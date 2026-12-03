@@ -20,7 +20,7 @@ export function createApp() {
   app.use(
     cors({
       origin: env.corsOrigins.includes('*') ? true : env.corsOrigins,
-      allowedHeaders: ['Content-Type', 'Authorization'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-Family-Id'],
     }),
   );
   app.use(compression());

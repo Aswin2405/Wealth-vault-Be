@@ -30,5 +30,8 @@ export const env = {
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean),
+  // Optional: email password-reset codes through Brevo's HTTP API (free tier works on Render).
+  brevoApiKey: (process.env.BREVO_API_KEY || '').trim(),
+  mailFrom: (process.env.MAIL_FROM || '').trim(),
   maxUploadBytes: (Number(process.env.MAX_UPLOAD_MB) || 5) * 1024 * 1024,
 };

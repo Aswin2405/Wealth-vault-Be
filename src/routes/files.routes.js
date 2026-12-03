@@ -2,13 +2,13 @@ import { Router } from 'express';
 import multer from 'multer';
 import { z } from 'zod';
 import { env } from '../config/env.js';
-import { canWrite, requireAuth } from '../middleware/auth.js';
+import { canWrite, requireAuth, requireVault } from '../middleware/auth.js';
 import { objectId, validate } from '../middleware/common.js';
 import { Attachment } from '../models/Attachment.js';
 import { badRequest, notFound } from '../utils/errors.js';
 
 const router = Router();
-router.use(requireAuth);
+router.use(requireAuth, requireVault);
 
 const ALLOWED = /^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/;
 
